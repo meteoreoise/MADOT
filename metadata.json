@@ -1,0 +1,6 @@
+{
+  "name": "حسابي - تعقب المال الشخصي",
+  "description": "تطبيق بسيط لمتابعة الدخل، السلف، والديون بتصميم عتيق مميز.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

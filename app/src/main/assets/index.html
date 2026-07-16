@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حسابي - تعقب المال الشخصي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap');
+
+        :root {
+            --vintage-bg: #f4ecd8;
+            --vintage-paper: #fffcf2;
+            --vintage-ink: #2c1e14;
+            --vintage-accent: #8b4513;
+            --vintage-green: #4a6741;
+            --vintage-red: #8b0000;
+            --vintage-blue: #2e4a62;
+            --shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            --border: 2px solid #2c1e14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Amiri', serif;
+        }
+
+        body {
+            background-color: var(--vintage-bg);
+            background-image: url('https://www.transparenttextures.com/patterns/old-paper.png');
+            color: var(--vintage-ink);
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px double var(--vintage-ink);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-family: 'Aref Ruqaa', serif;
+            font-size: 3rem;
+            color: var(--vintage-accent);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--vintage-paper);
+            border: var(--border);
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: var(--vintage-accent);
+        }
+
+        .stat-card.income::before { background-color: var(--vintage-green); }
+        .stat-card.debt::before { background-color: var(--vintage-red); }
+        .stat-card.loan::before { background-color: var(--vintage-blue); }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background-color: var(--vintage-paper);
+            border: var(--border);
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-family: 'Aref Ruqaa', serif;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--vintage-ink);
+            padding-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--vintage-ink);
+            background-color: transparent;
+            font-size: 1.1rem;
+            color: var(--vintage-ink);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-width: 2px;
+            background-color: rgba(0,0,0,0.02);
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: var(--border);
+            background-color: var(--vintage-accent);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--vintage-ink);
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-danger { background-color: var(--vintage-red); }
+        .btn-success { background-color: var(--vintage-green); }
+
+        .transaction-list {
+            margin-top: 10px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px dashed var(--vintage-ink);
+            transition: background-color 0.2s;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-item:hover {
+            background-color: rgba(0,0,0,0.03);
+        }
+
+        .trans-info {
+            flex: 1;
+        }
+
+        .trans-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .trans-details {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .trans-amount {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .amount-income { color: var(--vintage-green); }
+        .amount-expense { color: var(--vintage-red); }
+
+        .badge {
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .badge-income { background-color: var(--vintage-green); }
+        .badge-loan { background-color: var(--vintage-blue); }
+        .badge-debt { background-color: var(--vintage-red); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.5;
+            font-style: italic;
+        }
+
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        /* Tooltip style */
+        .trans-sender-recipient {
+            font-size: 0.9rem;
+            margin-top: 4px;
+            color: var(--vintage-accent);
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 2.2rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .trans-amount { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="language-toggle">
+                <button class="btn btn-small" id="langToggle">English</button>
+            </div>
+            <h1 id="appTitle">حسابي</h1>
+            <p id="appSubtitle">تعقب المال الشخصي، السلف، والديون</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card income">
+                <div class="stat-label" id="labelTotalBalance">الرصيد الحالي</div>
+                <div class="stat-value" id="valTotalBalance">0.00</div>
+            </div>
+            <div class="stat-card loan">
+                <div class="stat-label" id="labelTotalLoans">سلف لي</div>
+                <div class="stat-value" id="valTotalLoans">0.00</div>
+            </div>
+            <div class="stat-card debt">
+                <div class="stat-label" id="labelTotalDebts">ديون علي</div>
+                <div class="stat-value" id="valTotalDebts">0.00</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-plus-circle"></i>
+                <span id="titleAddTransaction">إضافة عملية جديدة</span>
+            </div>
+            <form id="transForm">
+                <div class="form-group">
+                    <label for="type" id="labelType">نوع العملية</label>
+                    <select id="type" class="form-control" required>
+                        <option value="income">دخل / رصيد</option>
+                        <option value="loan">سلف (أعطيته لشخص)</option>
+                        <option value="debt">دين (أخذته من شخص)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount" id="labelAmount">المبلغ</label>
+                    <input type="number" id="amount" class="form-control" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="sender" id="labelSender">المرسل</label>
+                    <input type="text" id="sender" class="form-control" placeholder="اسم المرسل">
+                </div>
+                <div class="form-group">
+                    <label for="recipient" id="labelRecipient">المستلم</label>
+                    <input type="text" id="recipient" class="form-control" placeholder="اسم المستلم">
+                </div>
+                <div class="form-group">
+                    <label for="description" id="labelDescription">الوصف / ملاحظات</label>
+                    <input type="text" id="description" class="form-control" placeholder="ما هي هذه العملية؟">
+                </div>
+                <div class="form-group">
+                    <label for="date" id="labelDate">التاريخ</label>
+                    <input type="date" id="date" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-block" id="btnAdd">حفظ العملية</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-history"></i>
+                <span id="titleHistory">سجل العمليات</span>
+            </div>
+            <div id="transactionList" class="transaction-list">
+                <!-- Transactions will appear here -->
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="btn btn-danger btn-small" id="btnClear">
+                <i class="fas fa-trash"></i>
+                <span id="btnTextClear">مسح جميع البيانات</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            lang: 'ar',
+            transactions: JSON.parse(localStorage.getItem('hesabi_transactions') || '[]'),
+            translations: {
+                ar: {
+                    appTitle: 'حسابي',
+                    appSubtitle: 'تعقب المال الشخصي، السلف، والديون',
+                    labelTotalBalance: 'الرصيد الحالي',
+                    labelTotalLoans: 'سلف لي',
+                    labelTotalDebts: 'ديون علي',
+                    titleAddTransaction: 'إضافة عملية جديدة',
+                    labelType: 'نوع العملية',
+                    labelAmount: 'المبلغ',
+                    labelSender: 'المرسل',
+                    labelRecipient: 'المستلم',
+                    labelDescription: 'الوصف / ملاحظات',
+                    labelDate: 'التاريخ',
+                    btnAdd: 'حفظ العملية',
+                    titleHistory: 'سجل العمليات',
+                    btnTextClear: 'مسح جميع البيانات',
+                    typeIncome: 'دخل / رصيد',
+                    typeLoan: 'سلف',
+                    typeDebt: 'دين',
+                    emptyState: 'لا توجد عمليات مسجلة بعد.',
+                    confirmClear: 'هل أنت متأكد من مسح جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.',
+                    sender: 'المرسل',
+                    recipient: 'المستلم',
+                    langBtn: 'English'
+                },
+                en: {
+                    appTitle: 'Hesabi',
+                    appSubtitle: 'Personal Money Tracker, Loans & Debts',
+                    labelTotalBalance: 'Total Balance',
+                    labelTotalLoans: 'My Loans (to others)',
+                    labelTotalDebts: 'My Debts (to others)',
+                    titleAddTransaction: 'Add New Transaction',
+                    labelType: 'Transaction Type',
+                    labelAmount: 'Amount',
+                    labelSender: 'Sender',
+                    labelRecipient: 'Recipient',
+                    labelDescription: 'Description / Notes',
+                    labelDate: 'Date',
+                    btnAdd: 'Save Transaction',
+                    titleHistory: 'Transaction History',
+                    btnTextClear: 'Clear All Data',
+                    typeIncome: 'Income / Balance',
+                    typeLoan: 'Loan',
+                    typeDebt: 'Debt',
+                    emptyState: 'No transactions recorded yet.',
+                    confirmClear: 'Are you sure you want to clear all data? This cannot be undone.',
+                    sender: 'Sender',
+                    recipient: 'Recipient',
+                    langBtn: 'العربية'
+                }
+            }
+        };
+
+        const elements = {
+            appTitle: document.getElementById('appTitle'),
+            appSubtitle: document.getElementById('appSubtitle'),
+            labelTotalBalance: document.getElementById('labelTotalBalance'),
+            labelTotalLoans: document.getElementById('labelTotalLoans'),
+            labelTotalDebts: document.getElementById('labelTotalDebts'),
+            valTotalBalance: document.getElementById('valTotalBalance'),
+            valTotalLoans: document.getElementById('valTotalLoans'),
+            valTotalDebts: document.getElementById('valTotalDebts'),
+            titleAddTransaction: document.getElementById('titleAddTransaction'),
+            labelType: document.getElementById('labelType'),
+            labelAmount: document.getElementById('labelAmount'),
+            labelSender: document.getElementById('labelSender'),
+            labelRecipient: document.getElementById('labelRecipient'),
+            labelDescription: document.getElementById('labelDescription'),
+            labelDate: document.getElementById('labelDate'),
+            btnAdd: document.getElementById('btnAdd'),
+            titleHistory: document.getElementById('titleHistory'),
+            btnTextClear: document.getElementById('btnTextClear'),
+            transactionList: document.getElementById('transactionList'),
+            transForm: document.getElementById('transForm'),
+            langToggle: document.getElementById('langToggle'),
+            btnClear: document.getElementById('btnClear'),
+            typeSelect: document.getElementById('type'),
+            dateInput: document.getElementById('date')
+        };
+
+        function init() {
+            elements.dateInput.valueAsDate = new Date();
+            updateUI();
+            
+            elements.transForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addTransaction();
+            });
+
+            elements.langToggle.addEventListener('click', () => {
+                state.lang = state.lang === 'ar' ? 'en' : 'ar';
+                document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+                updateUI();
+            });
+
+            elements.btnClear.addEventListener('click', () => {
+                if (confirm(state.translations[state.lang].confirmClear)) {
+                    state.transactions = [];
+                    save();
+                    updateUI();
+                }
+            });
+        }
+
+        function addTransaction() {
+            const transaction = {
+                id: Date.now(),
+                type: document.getElementById('type').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                sender: document.getElementById('sender').value,
+                recipient: document.getElementById('recipient').value,
+                description: document.getElementById('description').value,
+                date: document.getElementById('date').value
+            };
+
+            state.transactions.unshift(transaction);
+            save();
+            updateUI();
+            elements.transForm.reset();
+            elements.dateInput.valueAsDate = new Date();
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            save();
+            updateUI();
+        }
+
+        function save() {
+            localStorage.setItem('hesabi_transactions', JSON.stringify(state.transactions));
+        }
+
+        function updateUI() {
+            const t = state.translations[state.lang];
+            
+            // Text Content
+            elements.appTitle.textContent = t.appTitle;
+            elements.appSubtitle.textContent = t.appSubtitle;
+            elements.labelTotalBalance.textContent = t.labelTotalBalance;
+            elements.labelTotalLoans.textContent = t.labelTotalLoans;
+            elements.labelTotalDebts.textContent = t.labelTotalDebts;
+            elements.titleAddTransaction.textContent = t.titleAddTransaction;
+            elements.labelType.textContent = t.labelType;
+            elements.labelAmount.textContent = t.labelAmount;
+            elements.labelSender.textContent = t.labelSender;
+            elements.labelRecipient.textContent = t.labelRecipient;
+            elements.labelDescription.textContent = t.labelDescription;
+            elements.labelDate.textContent = t.labelDate;
+            elements.btnAdd.textContent = t.btnAdd;
+            elements.titleHistory.textContent = t.titleHistory;
+            elements.btnTextClear.textContent = t.btnTextClear;
+            elements.langToggle.textContent = t.langBtn;
+
+            // Options translation
+            const options = elements.typeSelect.options;
+            options[0].textContent = t.typeIncome;
+            options[1].textContent = t.typeLoan;
+            options[2].textContent = t.typeDebt;
+
+            // Totals
+            let balance = 0;
+            let loans = 0;
+            let debts = 0;
+
+            state.transactions.forEach(tr => {
+                if (tr.type === 'income') balance += tr.amount;
+                else if (tr.type === 'loan') loans += tr.amount;
+                else if (tr.type === 'debt') debts += tr.amount;
+            });
+
+            elements.valTotalBalance.textContent = balance.toFixed(2);
+            elements.valTotalLoans.textContent = loans.toFixed(2);
+            elements.valTotalDebts.textContent = debts.toFixed(2);
+
+            // List
+            elements.transactionList.innerHTML = '';
+            if (state.transactions.length === 0) {
+                elements.transactionList.innerHTML = `<div class="empty-state">${t.emptyState}</div>`;
+                return;
+            }
+
+            state.transactions.forEach(tr => {
+                const item = document.createElement('div');
+                item.className = 'transaction-item';
+                
+                const typeLabel = tr.type === 'income' ? t.typeIncome : (tr.type === 'loan' ? t.typeLoan : t.typeDebt);
+                const typeBadge = tr.type === 'income' ? 'badge-income' : (tr.type === 'loan' ? 'badge-loan' : 'badge-debt');
+                const amountClass = tr.type === 'income' ? 'amount-income' : 'amount-expense';
+
+                item.innerHTML = `
+                    <div class="trans-info">
+                        <div class="trans-title">
+                            <span class="badge ${typeBadge}">${typeLabel}</span>
+                            ${tr.description || (state.lang === 'ar' ? 'بدون وصف' : 'No description')}
+                        </div>
+                        <div class="trans-details">
+                            <span><i class="far fa-calendar-alt"></i> ${tr.date}</span>
+                        </div>
+                        ${(tr.sender || tr.recipient) ? `
+                            <div class="trans-sender-recipient">
+                                ${tr.sender ? `<span>${t.sender}: ${tr.sender}</span>` : ''}
+                                ${tr.sender && tr.recipient ? ' | ' : ''}
+                                ${tr.recipient ? `<span>${t.recipient}: ${tr.recipient}</span>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="trans-amount ${amountClass}">
+                        ${tr.type === 'debt' ? '-' : ''}${tr.amount.toFixed(2)}
+                    </div>
+                    <button class="btn btn-danger btn-small" onclick="deleteTransaction(${tr.id})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                elements.transactionList.appendChild(item);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
